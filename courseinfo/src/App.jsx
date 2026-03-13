@@ -16,15 +16,15 @@ const Content = ({parts}) => {
   return(
     <>
       {parts.map(part => <Part key={part.id} name={part.name} exercises={part.exercises}/>)}
-      <Total parts={parts}/>
+      <Total total={parts.reduce((acc, curr) => acc + curr.exercises, 0)}/>
     </>
   )
 }
 
-const Total = (props) => {
+const Total = ({total}) => {
   return(
     <p>
-      <strong>total of exercises {props.parts[0].exercises + props.parts[1].exercises + props.parts[2].exercises}</strong>
+      <strong>total of exercises {total}</strong>
     </p>
   )
 }
