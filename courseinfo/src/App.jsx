@@ -16,6 +16,7 @@ const Content = ({parts}) => {
   return(
     <>
       {parts.map(part => <Part key={part.id} name={part.name} exercises={part.exercises}/>)}
+      <Total parts={parts}/>
     </>
   )
 }
@@ -23,7 +24,7 @@ const Content = ({parts}) => {
 const Total = (props) => {
   return(
     <p>
-      Number of exercises {props.parts[0].exercises + props.parts[1].exercises + props.parts[2].exercises}
+      <strong>total of exercises {props.parts[0].exercises + props.parts[1].exercises + props.parts[2].exercises}</strong>
     </p>
   )
 }
