@@ -1,4 +1,4 @@
-import axios from 'axios'
+import phonebookService from "../services/phonebook"
 import { useState, useEffect } from 'react'
 
 const Filter = ({onChange}) => {
@@ -23,10 +23,15 @@ const PersonForm = ({onSubmit, nameChange, newName, numberChange, newNumber}) =>
   )
 }
 
-const Persons =({personsToShow}) => {
+const Persons =({personsToShow, deletePerson}) => {
   return(
     <div>
-      {personsToShow.map(person => <p key={[person.id]}>{person.name} {person.number}</p>)}
+      {personsToShow.map(person =>
+      <p 
+        key={[person.id]}>{person.name} {person.number}
+        <button onClick={() => deletePerson(person.id)}>delete</button>
+      </p>
+      )}
     </div>
   )
 }
@@ -38,8 +43,8 @@ const App = () => {
   const [searchValue, setSearchValue] = useState("")
 
   useEffect(() => {
-    axios
-    .get("http://localhost:3001/persons")
+    phonebookService
+    .getAll()
     .then(response => {
       setPersons(response.data)
     })
@@ -60,6 +65,17 @@ const App = () => {
   const personsToShow = (searchValue.length > 0) ?
   persons.filter(person => person.name.includes(searchValue)) : persons
 
+  const deletePerson = (id) => {
+    const person = persons.find(p => p.id === id);
+    if(window.confirm(`Delete ${person.name} ?`)){
+      phonebookService
+      .deletePerson(id)
+      .then(response => {
+        setPersons(persons.filter(person => person.id !== id))
+      })
+    }
+  }
+
   const addRecord = (event) => {
     event.preventDefault();
     const inPhonebook = persons.find(person => person.name === newName);
@@ -71,8 +87,8 @@ const App = () => {
     }
 
     const newPhoneRecord = {name: newName, number: newNumber, id: persons.length + 1};
-    axios
-    .post("http://localhost:3001/persons", newPhoneRecord)
+    phonebookService
+    .create(newPhoneRecord)
     .then(response =>{
       setPersons(persons.concat(response.data))
     })
@@ -93,7 +109,7 @@ const App = () => {
         numberChange={handleNumberChange}
       />
       <h3>Numbers</h3>
-      <Persons personsToShow={personsToShow}/>
+      <Persons personsToShow={personsToShow} deletePerson={deletePerson}/>
     </div>
   )
 }
