@@ -70,8 +70,12 @@ const App = () => {
       return;
     }
 
-    const newPhoneRecord = {name: newName, number: newNumber};
-    setPersons(persons.concat(newPhoneRecord))
+    const newPhoneRecord = {name: newName, number: newNumber, id: persons.length + 1};
+    axios
+    .post("http://localhost:3001/persons", newPhoneRecord)
+    .then(response =>{
+      setPersons(persons.concat(response.data))
+    })
     setNewName('');
     setNewNumber('');
   }
