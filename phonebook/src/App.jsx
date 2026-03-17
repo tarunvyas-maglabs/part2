@@ -78,20 +78,27 @@ const App = () => {
 
   const addRecord = (event) => {
     event.preventDefault();
-    const inPhonebook = persons.find(person => person.name === newName);
-    if(inPhonebook){
-      alert(`${newName} is already added to the phonebook`);
-      setNewName('');
-      setNewNumber('');
-      return;
-    }
 
-    const newPhoneRecord = {name: newName, number: newNumber, id: persons.length + 1};
-    phonebookService
-    .create(newPhoneRecord)
-    .then(response =>{
-      setPersons(persons.concat(response.data))
-    })
+    const personInPhonebook = persons.find(person => person.name.toLowerCase() === newName.toLowerCase());
+    
+    if(personInPhonebook){
+      if(window.confirm(`${personInPhonebook.name} is already added to phonebook, replace the old number with a new one?`)){
+        const updatedPerson = {...personInPhonebook, number: newNumber}
+        phonebookService
+        .update(personInPhonebook.id, updatedPerson)
+        .then(response => {
+          console.log(response);
+          setPersons(persons.map(person => person.id === updatedPerson.id ? response.data : person))
+        })
+      }
+    } else {
+      const newPhoneRecord = {name: newName, number: newNumber, id: persons.length + 1};
+      phonebookService
+      .create(newPhoneRecord)
+      .then(response =>{
+        setPersons(persons.concat(response.data))
+      })
+    }
     setNewName('');
     setNewNumber('');
   }
