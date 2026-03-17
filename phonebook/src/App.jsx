@@ -9,6 +9,27 @@ const Filter = ({onChange}) => {
   )
 }
 
+const Notification = ({message}) => {
+  if(!message){
+    return null
+  }
+
+  let className = "message";
+  if (message.toLowerCase().includes("added")){
+    className = "message success"
+  } else if (message.toLowerCase().includes("removed")){
+    className = "message alert";
+  }
+
+  return(
+    <div className={className}>
+      <p>
+        {message}
+      </p>
+    </div>
+  )
+}
+
 const PersonForm = ({onSubmit, nameChange, newName, numberChange, newNumber}) =>{
   return(
     <form onSubmit={onSubmit}>
@@ -41,6 +62,7 @@ const App = () => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [searchValue, setSearchValue] = useState("")
+  const [message, setMessage] = useState("")
 
   useEffect(() => {
     phonebookService
@@ -90,6 +112,13 @@ const App = () => {
           console.log(response);
           setPersons(persons.map(person => person.id === updatedPerson.id ? response.data : person))
         })
+        .catch(error => {
+          setMessage(`Information of ${updatedPerson.name} has already been removed from the server`);
+          setTimeout(() => {
+            setMessage("")
+          }, 5000)
+        })
+        setPersons(persons.filter(person => person.id !== updatedPerson.id))
       }
     } else {
       const newPhoneRecord = {name: newName, number: newNumber, id: persons.length + 1};
@@ -97,6 +126,10 @@ const App = () => {
       .create(newPhoneRecord)
       .then(response =>{
         setPersons(persons.concat(response.data))
+        setMessage(`Added ${newPhoneRecord.name}`)
+        setTimeout(() => {
+          setMessage("")
+        }, 5000)
       })
     }
     setNewName('');
@@ -106,6 +139,7 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification message={message}/>
       <Filter onChange={handleSearchChange}/>
       <h3>add a new</h3>
       <PersonForm 
