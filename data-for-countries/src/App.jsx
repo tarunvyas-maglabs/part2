@@ -1,5 +1,30 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+const api_key = import.meta.env.VITE_SOME_KEY
+
+const Weather = ({lat, lng}) => {
+  const [weather, setWeather] = useState(null)
+  useEffect(() => {
+    axios
+    .get(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&units=metric&appid=${api_key}`)
+    .then(response => {
+      setWeather(response.data);
+    })
+  },[])
+  
+  if (!weather) return <p>Page is loading</p>
+  
+  return(
+    <div>
+      <h2>Weather in {weather.name}</h2>
+      <p>Temperature {weather.main.temp} celsius</p>
+      <img src={`https://openweathermap.org/payload/api/media/file/${weather.weather[0].icon}.png`}/>
+      <p>Wind {weather.wind.speed} m/s</p>
+    </div>
+  )
+
+}
+
 
 const Country = ({country}) => {
   return(
@@ -12,6 +37,7 @@ const Country = ({country}) => {
         {Object.values(country.languages).map(l => <li key={l}>{l}</li>)}
       </ul>
       <img src={country.flags.png} alt={country.flags.alt}/>
+      <Weather lat={country.latlng[0]} lng={country.latlng[1]}/>
     </div>
   )
 }
@@ -28,7 +54,6 @@ function App() {
     })
   }, [])
 
-
   const handleChange = (event) => {
     setValue(event.target.value)
   }
@@ -40,11 +65,10 @@ function App() {
     if(filtered.length > 10) return <p>Too many results </p>
 
     if(filtered.length > 1) {
-      console.log(filtered)
       return(
         <div>
           {filtered.map(country => 
-          <p key={country.ccn3}>{country.name.common}<button>Show</button></p>
+          <p key={country.ccn3}>{country.name.common}<button onClick={() => setValue(country.name.common)}>Show</button></p>
           )}
         </div>
       )
